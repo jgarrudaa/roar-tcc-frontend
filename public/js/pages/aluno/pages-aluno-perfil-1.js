@@ -39,9 +39,6 @@ const elements = {
 
     studentXpDetail:
         document.getElementById("studentXpDetail"),
-
-    profileStatus:
-        document.getElementById("profileStatus"),
 };
 
 
@@ -77,9 +74,6 @@ function setLoading() {
 
     elements.studentLearningMode.textContent =
         "Carregando...";
-
-    elements.profileStatus.textContent =
-        "Carregando suas informações...";
 }
 
 
@@ -118,9 +112,6 @@ function renderProfile(profile) {
 
     elements.studentXpDetail.textContent =
         `${formatNumber(currentXp)} XP`;
-
-    elements.profileStatus.textContent =
-        "Suas informações estão atualizadas.";
 
     if (window.ROAR_SYNC_AVATAR) {
         window.ROAR_SYNC_AVATAR();
@@ -224,10 +215,6 @@ function renderError(error) {
 
     elements.studentLearningMode.textContent =
         "Não foi possível carregar";
-
-    elements.profileStatus.textContent =
-        error?.message ??
-        "Não foi possível carregar suas informações.";
 
     showToast(
         error?.message ??
