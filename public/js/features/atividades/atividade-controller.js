@@ -149,6 +149,7 @@ export async function createActivityController({
     moduleContext = null,
     onStageChange = null,
     onModuleComplete = null,
+    reviewMode = false,
 }) {
     const context = moduleContext
         ? atividadeService.getActivityContext(moduleContext, stage)
@@ -224,7 +225,9 @@ export async function createActivityController({
     }
     phases.push(...practicePhases);
     const fingerprint = activityFingerprint(context);
-    const saved = activityProgressService.read(student.id, module.id, fingerprint);
+    const saved = reviewMode
+        ? null
+        : activityProgressService.read(student.id, module.id, fingerprint);
     const draft = saved?.stage === Number(stage) && saved?.activityId === activity.id &&
         saved.phaseIndex < phases.length ? saved : null;
     const count = value => Number.isInteger(value) && value >= 0 && value <= 100000 ? value : 0;
@@ -266,7 +269,7 @@ export async function createActivityController({
     }
 
     function persistDraft() {
-        if (disposed || navigationStarted || !activityStarted) return;
+        if (reviewMode || disposed || navigationStarted || !activityStarted) return;
         activityProgressService.save(student.id, module.id, {
             fingerprint, stage: Number(stage), activityId: activity.id, phaseIndex, attemptId,
             statistics, correctItems: [...correctItems], words: [...words.values()],
@@ -395,19 +398,22 @@ export async function createActivityController({
     }
 
     async function finishActivity() {
-        elements.setMessage("Salvando seu progresso...");
+        elements.setMessage(reviewMode ? "Revisão concluída. Vamos para a próxima etapa." : "Salvando seu progresso...");
         setControlsDisabled(elements, true);
         try {
-            const result = await atividadeService.complete(activity.id, {
-                ...statistics, timeSeconds: elapsedSeconds(), attemptId, words: [...words.values()],
-            });
-            if (disposed) return false;
-            const earnedXp = Number(result?.data?.xp_ganho ?? result?.xp_ganho) || 0;
-            soundFx.playAchievement();
-            elements.setMessage(earnedXp > 0 ? `Atividade concluída! Você ganhou ${earnedXp} XP.` :
-                "Atividade concluída! Seu progresso foi salvo.");
+            let earnedXp = 0;
+            if (!reviewMode) {
+                const result = await atividadeService.complete(activity.id, {
+                    ...statistics, timeSeconds: elapsedSeconds(), attemptId, words: [...words.values()],
+                });
+                if (disposed) return false;
+                earnedXp = Number(result?.data?.xp_ganho ?? result?.xp_ganho) || 0;
+                soundFx.playAchievement();
+                elements.setMessage(earnedXp > 0 ? `Atividade concluída! Você ganhou ${earnedXp} XP.` :
+                    "Atividade concluída! Seu progresso foi salvo.");
+                activityProgressService.clear(student.id, module.id, attemptId);
+            }
             navigationStarted = true;
-            activityProgressService.clear(student.id, module.id, attemptId);
 
             const nextActivity = module.activities[currentIndex + 1];
             destroy();

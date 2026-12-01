@@ -12,12 +12,9 @@
     overscroll-behavior: contain;
 }
 
+/* O resumo já tem seus próprios textos e ações; o rodapé de feedback era redundante e cortava a área útil. */
 .activity-page--module-complete .activity-footer {
-    grid-template-columns: minmax(0, 1fr);
-}
-
-.activity-page--module-complete .lex-feedback {
-    width: 100%;
+    display: none;
 }
 
 .module-completion {
@@ -62,20 +59,21 @@
 }
 
 .module-completion__words {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
-    grid-template-rows: auto;
-    grid-auto-flow: row;
-    gap: clamp(12px, 1.8vw, 20px);
+    width: min(100%, 1120px);
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    gap: clamp(8px, 1vw, 14px);
     margin: 0 auto;
-    padding: 0;
+    padding: 6px 0;
     list-style: none;
     min-width: 0;
-    overflow: visible;
 }
 
 .module-completion__word {
+    flex: 1 1 0;
     min-width: 0;
+    max-width: 220px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -88,20 +86,12 @@
 
 .module-completion__image-frame {
     width: 100%;
-    height: clamp(120px, 18vh, 164px);
+    height: clamp(150px, 22vh, 210px);
     display: grid;
     place-items: center;
     overflow: hidden;
     border-radius: 13px;
     background: #edf6ff;
-}
-
-.module-completion__word:nth-child(3n + 2) .module-completion__image-frame {
-    background: #f1f0ff;
-}
-
-.module-completion__word:nth-child(3n) .module-completion__image-frame {
-    background: #fff4e9;
 }
 
 .module-completion__image {
@@ -127,7 +117,7 @@
 }
 
 .module-completion__listen,
-.module-completion__listen-all,
+.module-completion__review,
 .module-completion__back {
     min-height: 40px;
     display: inline-flex;
@@ -153,35 +143,31 @@
     font-size: 14px;
 }
 
-.module-completion__listen-all,
+.module-completion__review,
 .module-completion__back {
+    min-height: 44px;
     padding: 8px 16px;
 }
 
-.module-completion__listen-all {
-    background: #fff;
-    color: #285994;
-}
-
-.module-completion__back {
+.module-completion__review {
     border-color: transparent;
     background: var(--roar-blue, #285994);
     color: #fff;
 }
 
-.module-completion__listen-all:disabled {
-    opacity: .55;
-    cursor: not-allowed;
+.module-completion__back {
+    background: #fff;
+    color: #285994;
 }
 
 .module-completion__listen:not(:disabled):hover,
-.module-completion__listen-all:not(:disabled):hover,
+.module-completion__review:hover,
 .module-completion__back:hover {
     background-color: #eaf4ff;
     transform: translateY(-1px);
 }
 
-.module-completion__back:hover {
+.module-completion__review:hover {
     background-color: #1e477d;
 }
 
@@ -193,7 +179,6 @@
     margin-top: 14px;
 }
 
-.module-completion__helper,
 .module-completion__empty {
     margin: 8px 0 0;
     color: var(--roar-muted, #718096);
@@ -205,31 +190,19 @@
     outline-offset: 3px;
 }
 
-/* Tablets: cards remain large enough to read, with balanced wrapped rows. */
+/* Tablet: mantém os cartões alinhados em uma fileira centralizada. */
 @media (min-width: 761px) and (max-width: 1024px) {
-    .module-completion {
-        height: auto;
-        min-height: 100%;
-        padding: 8px clamp(8px, 2vw, 20px);
-        justify-content: flex-start;
-    }
-
     .module-completion__words {
         width: 100%;
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 14px;
+        gap: 10px;
     }
 
     .module-completion__word {
-        flex: 0 1 calc((100% - 28px) / 3);
-        max-width: 320px;
-        padding: 10px;
+        padding: 8px;
     }
 
     .module-completion__image-frame {
-        height: clamp(118px, 17vh, 148px);
+        height: clamp(140px, 20vh, 180px);
     }
 
     .module-completion__listen {
@@ -240,7 +213,7 @@
         gap: 14px;
     }
 
-    .module-completion__listen-all,
+    .module-completion__review,
     .module-completion__back {
         min-height: 48px;
     }
@@ -250,8 +223,8 @@
     .module-completion {
         height: auto;
         min-height: 100%;
-        padding: 0 4px;
-        justify-content: flex-start;
+        padding: 8px 4px;
+        justify-content: center;
     }
 
     .module-completion__description {
@@ -259,13 +232,51 @@
     }
 
     .module-completion__words {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-        padding: 0;
+        width: 100%;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        padding: 4px 0;
+    }
+
+    .module-completion__word {
+        width: 100%;
+        max-width: none;
+        display: grid;
+        grid-template-columns: minmax(104px, 34%) minmax(0, 1fr);
+        grid-template-areas:
+            "image english"
+            "image portuguese"
+            "image listen";
+        align-items: center;
+        column-gap: 12px;
+        row-gap: 2px;
+        padding: 10px;
     }
 
     .module-completion__image-frame {
-        height: clamp(110px, 28vw, 140px);
+        grid-area: image;
+        height: clamp(120px, 32vw, 156px);
+    }
+
+    .module-completion__english {
+        grid-area: english;
+        justify-self: start;
+        margin: 0;
+        font-size: clamp(17px, 5vw, 21px);
+    }
+
+    .module-completion__portuguese {
+        grid-area: portuguese;
+        justify-self: start;
+        min-height: 0;
+        margin: 0;
+    }
+
+    .module-completion__listen {
+        grid-area: listen;
+        min-height: 44px;
+        margin-top: 4px;
     }
 
     .module-completion__actions {
@@ -275,13 +286,15 @@
     }
 }
 
-@media (max-width: 380px) {
-    .module-completion__words {
-        grid-template-columns: 1fr;
-    }
-}
-
 @media (max-height: 760px) {
+    .module-completion {
+        padding-block: 2px;
+    }
+
+    .module-completion__image-frame {
+        height: clamp(112px, 18vh, 140px);
+    }
+
     .module-completion__badge {
         margin-bottom: 5px;
         padding-block: 4px;
@@ -290,15 +303,11 @@
     .module-completion__description {
         margin-block: 4px 8px;
     }
-
-    .module-completion__helper {
-        margin-top: 5px;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .module-completion__listen,
-    .module-completion__listen-all,
+    .module-completion__review,
     .module-completion__back {
         transition: none;
     }

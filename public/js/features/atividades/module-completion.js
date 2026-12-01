@@ -39,11 +39,11 @@ export function renderModuleCompletion({ module, elements }) {
     panel.setAttribute("aria-labelledby", "module-completion-title");
 
     const badge = makeElement("p", "module-completion__badge", "Módulo concluído");
-    const heading = makeElement("h2", "module-completion__title", "Olha o que você praticou!");
+    const heading = makeElement("h2", "module-completion__title", "Palavras que você praticou");
     heading.id = "module-completion-title";
     heading.tabIndex = -1;
     const description = makeElement("p", "module-completion__description",
-        `Você praticou ${words.length} ${words.length === 1 ? "palavra" : "palavras"} no módulo ${module?.title || ""}. Toque em uma palavra para ouvir novamente.`);
+        `Toque em Ouvir para escutar novamente as palavras do módulo ${module?.title || ""}.`);
 
     const wordList = makeElement("ul", "module-completion__words");
     wordList.setAttribute("aria-label", `Palavras do módulo ${module?.title || ""}`);
@@ -78,25 +78,18 @@ export function renderModuleCompletion({ module, elements }) {
     }
 
     const actions = makeElement("div", "module-completion__actions");
-    const listenAll = makeElement("button", "module-completion__listen-all", "Ouvir todas as palavras");
-    listenAll.type = "button";
-    listenAll.disabled = words.length === 0;
-    listenAll.addEventListener("click", () => {
-        audioService.stop();
-        audioService.speakSequence(words.map(item => ({ text: item.en, language: "en-US" })));
-    });
+    const review = makeElement("a", "module-completion__review", "Refazer módulo");
+    review.href = `atividade.html?modulo=${encodeURIComponent(module.id)}&etapa=${encodeURIComponent(module.firstStage ?? 1)}&revisao=1`;
+    review.setAttribute("aria-label", `Refazer o módulo ${module?.title || ""} desde o início`);
 
     const backToModules = makeElement("a", "module-completion__back", "Voltar aos módulos");
     backToModules.href = "atividades.html";
-    actions.append(backToModules, listenAll);
-
-    const helper = makeElement("p", "module-completion__helper",
-        "Você pode ouvir as palavras novamente quando quiser.");
+    actions.append(review, backToModules);
 
     panel.append(badge, heading, description);
     if (words.length) panel.append(wordList);
     else panel.append(makeElement("p", "module-completion__empty", "As palavras deste módulo ainda não estão disponíveis."));
-    panel.append(actions, helper);
+    panel.append(actions);
     elements.stage.replaceChildren(panel);
 
     const url = new URL(window.location.href);

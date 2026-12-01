@@ -1183,3 +1183,35 @@
         animation: none;
     }
 }
+
+
+/* Escurece e desfoca a página sem aplicar o efeito sobre o alvo destacado ou o cartão. */
+body.tour-active::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1099;
+    background: rgb(12 24 40 / 48%);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+    clip-path: polygon(
+        evenodd,
+        0 0,
+        0 100%,
+        100% 100%,
+        100% 0,
+        0 0,
+        var(--tour-hole-left, 0px) var(--tour-hole-top, 0px),
+        var(--tour-hole-left, 0px) var(--tour-hole-bottom, 0px),
+        var(--tour-hole-right, 0px) var(--tour-hole-bottom, 0px),
+        var(--tour-hole-right, 0px) var(--tour-hole-top, 0px),
+        var(--tour-hole-left, 0px) var(--tour-hole-top, 0px)
+    );
+}
+
+.tour-target-active {
+    z-index: 1101;
+    background-color: #fff;
+    box-shadow: 0 0 0 6px rgb(75 145 226 / 18%);
+}

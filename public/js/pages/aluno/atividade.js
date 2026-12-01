@@ -1,6 +1,6 @@
 import { showToast } from "../../components/toast.js";
-import { createActivityController } from "../../features/atividades/atividade-controller.js?v=6";
-import { renderModuleCompletion } from "../../features/atividades/module-completion.js?v=1";
+import { createActivityController } from "../../features/atividades/atividade-controller.js?v=7";
+import { renderModuleCompletion } from "../../features/atividades/module-completion.js?v=3";
 import { atividadeService } from "../../services/atividade-service.js?v=3";
 import { activityProgressService, activityFingerprint } from "../../services/activity-progress-service.js?v=2";
 
@@ -303,11 +303,13 @@ async function openStage(
         ) {
             targetStage = moduleContext.module.nextStage;
         }
+        const reviewMode = parameters.get("revisao") === "1" && moduleContext.module.isComplete;
         controller = await createActivityController({
             moduleId,
             stage: targetStage,
             elements,
             moduleContext,
+            reviewMode,
             onStageChange: nextStage => openStage(nextStage),
             onModuleComplete: completion => {
                 if (!requestIsCurrent(requestId)) return;
